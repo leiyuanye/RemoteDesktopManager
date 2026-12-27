@@ -1,0 +1,17 @@
+node_modules/
+out/
+release/
+dist/
+.workbuddy/
+*.log
+.DS_Store
+
+# 本地测试临时目录
+.rdm-test/
+
+# 本地私有构建配置（含内部 Token/默认密码等，不入库）
+rdm.config.json
+
+# C# RDP ActiveX 宿主构建产物
+rdp-host/bin/
+rdp-host/obj/

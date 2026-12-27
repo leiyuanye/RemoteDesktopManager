@@ -1,0 +1,72 @@
+appId: com.rdm.desktop.manager
+productName: Windows运维远程桌面管理工具
+copyright: Copyright © 2026 RDM
+forceCodeSigning: false
+asar: true
+compression: maximum
+# 不重编译原生依赖：cpu-features（ssh2 的可选加速件）没有编译器也能跑，
+# 且 koffi 自带预编译二进制
+npmRebuild: false
+
+# 原生模块必须解包，asar 内无法 dlopen
+asarUnpack:
+  - "**/*.node"
+  - "node_modules/koffi/**/*"
+
+directories:
+  output: release
+  buildResources: resources
+
+# 直接用本地已解包的 Electron（node_modules/electron/dist），
+# 避免从 GitHub 下载 100MB+ 的 electron 压缩包
+electronDist: node_modules/electron/dist
+
+files:
+  - package.json
+  - "out/main/**/*"
+  - "out/preload/**/*"
+  - "out/renderer/**/*"
+  - "resources/**/*"
+
+# RDP ActiveX 宿主（net48 WinForms）：放到 resources/rdp-host/，
+# 由主进程 rdpActiveXHost.ts 在打包态从 process.resourcesPath/rdp-host 定位。
+extraResources:
+  - from: "rdp-host/bin/Release/net48"
+    to: "rdp-host"
+    filter:
+      - "RdpHost.exe"
+      - "RdpHost.exe.config"
+      - "AxMSTSCLib.dll"
+      - "MSTSCLib.dll"
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: resources/icon.ico
+  signAndEditExecutable: true
+  # 允许中文路径/中文快捷方式名
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  oneClick: false                        # 显示安装向导，而不是一键安装
+  perMachine: false                      # 默认按当前用户安装，不需要管理员权限
+  allowElevation: true                   # 用户选择“所有用户”时可提权
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Windows运维远程桌面管理工具
+  uninstallDisplayName: Windows运维远程桌面管理工具
+  deleteAppDataOnUninstall: false        # 卸载保留连接数据，避免误删
+  runAfterFinish: true
+  installerLanguages:
+    - zh_CN
+  language: "2052"
+  artifactName: ${productName}-${version}-安装包.${ext}
+
+portable:
+  artifactName: ${productName}-${version}-便携版.${ext}
